@@ -1,5 +1,11 @@
 # eslint-plugin-localization
 
+## 0.1.1
+
+### Patch Changes
+
+- 85698a9: Faster rules: listeners now filter in their ESLint selectors (for example `CallExpression[callee.property.name=/^(format|toFormat)$/]`), so ESLint does not call them for nodes they would ignore, and the three translation key rules share the keys they find at each node instead of each extracting them again.
+
 ## 0.1.0
 
 ### Minor Changes
