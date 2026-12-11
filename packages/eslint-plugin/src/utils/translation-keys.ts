@@ -6,8 +6,8 @@
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from "@typescript-eslint/utils";
 import type { TemplateBindingPipe, TemplateCall, TemplateNode } from "./angular-template.js";
 import { templateString } from "./angular-template.js";
-import { getSettings } from "./settings.js";
-import { staticString } from "./text.js";
+import { getSettings, type ResolvedSettings } from "./settings.js";
+import { selectorNames, staticString } from "./text.js";
 
 export type KeyReference =
   /** A key written out in the source: `t("home.title")`, `{{ 'home.title' | translate }}`. */
@@ -92,6 +92,35 @@ function templateCalleePath(call: TemplateCall): string[] | null {
 
 type Listener = TSESLint.RuleListener;
 
+/** Per settings: selectors for the calls whose last name is one of the `translationFunctions`. */
+interface Selectors {
+  call: string;
+  pipe: string;
+  templateCall: string;
+}
+const selectors = new WeakMap<ResolvedSettings, Selectors>();
+function selectorsFor(settings: ResolvedSettings): Selectors {
+  let result = selectors.get(settings);
+  if (!result) {
+    const names = selectorNames(
+      new Set(settings.translationFunctions.map((pattern) => pattern.split(".").pop()!)),
+    );
+    result = {
+      call: `CallExpression[callee.name=${names}], CallExpression[callee.property.name=${names}]`,
+      pipe: `BindingPipe[name=${selectorNames(settings.translationPipes)}]`,
+      templateCall: `Call[receiver.name=${names}], SafeCall[receiver.name=${names}]`,
+    };
+    selectors.set(settings, result);
+  }
+  return result;
+}
+
+/**
+ * The keys found at each node, per settings. The key rules all run on the same nodes in one lint pass, so the
+ * first rule to visit a node extracts its keys and the others reuse them.
+ */
+const extracted = new WeakMap<ResolvedSettings, WeakMap<object, readonly KeyReference[]>>();
+
 /**
  * Listeners that call `onKey` for every translation key in the file being linted. Merge them into a rule's
  * listener object.
@@ -102,56 +131,84 @@ export function translationKeyListeners(
 ): Listener {
   const settings = getSettings(context);
   const { sourceCode } = context;
+  const selector = selectorsFor(settings);
+  let cache = extracted.get(settings);
+  if (!cache) {
+    cache = new WeakMap();
+    extracted.set(settings, cache);
+  }
+  const memo = cache;
 
-  const fromNode = (node: TSESTree.Node): void => {
+  const fromNode = (node: TSESTree.Node): KeyReference => {
     const key = staticString(node);
-    if (key === null) onKey({ kind: "dynamic", loc: node.loc, source: sourceCode.getText(node) });
-    else onKey({ kind: "static", key, loc: node.loc });
+    return key === null
+      ? { kind: "dynamic", loc: node.loc, source: sourceCode.getText(node) }
+      : { kind: "static", key, loc: node.loc };
   };
 
-  const fromTemplateNode = (node: TemplateNode | undefined): void => {
-    if (!node) return;
+  const fromTemplateNode = (node: TemplateNode): KeyReference => {
     const key = templateString(node);
-    if (key === null) {
-      const source = sourceCode.text.slice(...templateRange(sourceCode, node));
-      onKey({ kind: "dynamic", loc: node.loc, source });
-    } else {
-      onKey({ kind: "static", key, loc: node.loc });
-    }
+    return key === null
+      ? {
+          kind: "dynamic",
+          loc: node.loc,
+          source: sourceCode.text.slice(...templateRange(sourceCode, node)),
+        }
+      : { kind: "static", key, loc: node.loc };
   };
+
+  /** Reports the keys of `node`, extracting them only if no other key rule has yet. */
+  const visit = (node: object, extract: () => readonly KeyReference[]): void => {
+    let references = memo.get(node);
+    if (!references) {
+      references = extract();
+      memo.set(node, references);
+    }
+    for (const reference of references) onKey(reference);
+  };
+
+  const NONE: readonly KeyReference[] = [];
 
   const listeners: Record<string, (node: never) => void> = {
-    CallExpression(node: TSESTree.CallExpression) {
-      const path = calleePath(node.callee);
-      if (!path || !matchesFunction(path, settings.translationFunctions)) return;
-      const argument = keyArgument(node);
-      if (argument) fromNode(argument);
+    [selector.call]: (node: TSESTree.CallExpression) => {
+      visit(node, () => {
+        const path = calleePath(node.callee);
+        if (!path || !matchesFunction(path, settings.translationFunctions)) return NONE;
+        const argument = keyArgument(node);
+        return argument ? [fromNode(argument)] : NONE;
+      });
     },
     JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
       const prop = settings.translationComponents.get(jsxName(node.name));
       if (!prop) return;
-      for (const attribute of node.attributes) {
-        if (
-          attribute.type === AST_NODE_TYPES.JSXAttribute &&
-          attribute.name.type === AST_NODE_TYPES.JSXIdentifier &&
-          attribute.name.name === prop
-        ) {
-          const value = jsxValue(attribute.value);
-          if (value) fromNode(value);
+      visit(node, () => {
+        const references: KeyReference[] = [];
+        for (const attribute of node.attributes) {
+          if (
+            attribute.type === AST_NODE_TYPES.JSXAttribute &&
+            attribute.name.type === AST_NODE_TYPES.JSXIdentifier &&
+            attribute.name.name === prop
+          ) {
+            const value = jsxValue(attribute.value);
+            if (value) references.push(fromNode(value));
+          }
         }
-      }
+        return references;
+      });
     },
     // Angular templates (@angular-eslint/template-parser).
-    BindingPipe(node: TemplateBindingPipe) {
-      if (settings.translationPipes.has(node.name)) fromTemplateNode(node.exp);
+    [selector.pipe]: (node: TemplateBindingPipe) => {
+      visit(node, () => [fromTemplateNode(node.exp)]);
     },
-    Call(node: TemplateCall) {
-      const path = templateCalleePath(node);
-      if (path && matchesFunction(path, settings.translationFunctions))
-        fromTemplateNode(node.args[0]);
+    [selector.templateCall]: (node: TemplateCall) => {
+      visit(node, () => {
+        const path = templateCalleePath(node);
+        const [first] = node.args;
+        if (!first || !path || !matchesFunction(path, settings.translationFunctions)) return NONE;
+        return [fromTemplateNode(first)];
+      });
     },
   };
-  listeners["SafeCall"] = listeners["Call"]!;
   return listeners;
 }
 

@@ -136,7 +136,9 @@ export const noHardcodedJsxText = createRule<Options, MessageIds>({
       JSXText(node) {
         reportText(node, node.value);
       },
-      JSXExpressionContainer(node) {
+      "JSXExpressionContainer[expression.type=/^(Literal|TemplateLiteral)$/]"(
+        node: TSESTree.JSXExpressionContainer,
+      ) {
         if (
           node.parent.type !== AST_NODE_TYPES.JSXElement &&
           node.parent.type !== AST_NODE_TYPES.JSXFragment

@@ -2,7 +2,7 @@ import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/utils";
 import { templateString, type TemplateBindingPipe } from "../utils/angular-template.js";
 import { createRule } from "../utils/create-rule.js";
 import { isFixedDatePattern } from "../utils/dates.js";
-import { staticString } from "../utils/text.js";
+import { selectorNames, staticString } from "../utils/text.js";
 
 /**
  * Functions that take a format string: date-fns `format`, Angular `formatDate`, Moment / Day.js `.format()`,
@@ -81,8 +81,11 @@ export const noHardcodedDatePattern = createRule<Options, MessageIds>({
     const pipes = new Set(options.pipes ?? DEFAULT_PIPES);
     const allow = new Set(options.allow ?? []);
 
+    const names = selectorNames(functions);
     const listeners: Record<string, (node: never) => void> = {
-      CallExpression(node: TSESTree.CallExpression) {
+      [`CallExpression[callee.name=${names}], CallExpression[callee.property.name=${names}]`]: (
+        node: TSESTree.CallExpression,
+      ) => {
         const name = calledName(node.callee);
         if (!name || !functions.has(name)) return;
         for (const argument of node.arguments) {
@@ -93,8 +96,7 @@ export const noHardcodedDatePattern = createRule<Options, MessageIds>({
         }
       },
       // Angular templates: {{ value | date: 'dd/MM/yyyy' }}
-      BindingPipe(node: TemplateBindingPipe) {
-        if (!pipes.has(node.name)) return;
+      [`BindingPipe[name=${selectorNames(pipes)}]`]: (node: TemplateBindingPipe) => {
         for (const argument of node.args) {
           const pattern = templateString(argument);
           if (pattern !== null && isFixedDatePattern(pattern, allow)) {
