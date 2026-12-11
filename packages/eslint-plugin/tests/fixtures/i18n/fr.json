@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "Accueil"
+  },
+  "cart": {
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles"
+  },
+  "nav.signOut": "Se déconnecter"
+}

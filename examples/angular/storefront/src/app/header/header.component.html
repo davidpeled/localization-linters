@@ -1,0 +1,7 @@
+<header>
+  <h1>{{ "header.title" | translate }}</h1>
+  <nav [attr.aria-label]="'header.navLabel' | translate">
+    <a href="/cart">{{ "header.cart" | translate }} ({{ cartCount() }})</a>
+  </nav>
+  <mat-icon>shopping_cart</mat-icon>
+</header>

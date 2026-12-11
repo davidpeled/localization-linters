@@ -1,0 +1,13 @@
+{
+  "name": "localization-react",
+  "version": "0.1.0",
+  "description": "Add eslint-plugin-localization to a React project, point it at the translation files and choose the rule severity (error recommended).",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "homepage": "https://github.com/davidpeled/localization-linters#ai-assistant-plugins",
+  "repository": "https://github.com/davidpeled/localization-linters",
+  "license": "MIT",
+  "keywords": ["i18n", "l10n", "localization", "linter", "eslint", "react"]
+}

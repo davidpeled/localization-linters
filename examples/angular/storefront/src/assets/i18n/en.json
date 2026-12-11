@@ -1,0 +1,20 @@
+{
+  "header": {
+    "title": "Storefront",
+    "navLabel": "Main navigation",
+    "cart": "Cart"
+  },
+  "cart": {
+    "title": "Your cart",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "total": "Total",
+    "placedOn": "Ordered on",
+    "checkout": "Check out",
+    "checkoutHint": "Pay securely with your saved card",
+    "empty": "Your cart is empty"
+  },
+  "product": {
+    "imageAlt": "Product photo"
+  }
+}

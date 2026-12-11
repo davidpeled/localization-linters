@@ -1,0 +1,29 @@
+{
+  "name": "localization-linters",
+  "description": "Skills that add the localization linter (ESLint) to a React or Angular project and set how strictly it fails.",
+  "owner": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "metadata": {
+    "description": "Skills that add the localization linter (ESLint) to a React or Angular project and set how strictly it fails."
+  },
+  "plugins": [
+    {
+      "name": "localization-react",
+      "source": "./plugins/localization-react",
+      "description": "Add eslint-plugin-localization to a React project, point it at the translation files and choose the rule severity (error recommended).",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["i18n", "l10n", "localization", "eslint", "react"]
+    },
+    {
+      "name": "localization-angular",
+      "source": "./plugins/localization-angular",
+      "description": "Add eslint-plugin-localization to an Angular project (TypeScript and templates), point it at the translation files and choose the rule severity (error recommended).",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["i18n", "l10n", "localization", "eslint", "angular"]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<section>
+  <h2>{{ "cart.title" | translate }}</h2>
+  <p>{{ "cart.items" | translate: { count: lines().length } }}</p>
+
+  @for (line of sortedLines; track line.name) {
+    <div>
+      <img [src]="line.imageUrl" [alt]="'product.imageAlt' | translate" />
+      {{ line.name }}: {{ line.priceCents / 100 | currency: "EUR" }}
+    </div>
+  } @empty {
+    <p>{{ "cart.empty" | translate }}</p>
+  }
+
+  <p>{{ "cart.total" | translate }}: {{ totalCents / 100 | currency: "EUR" }}</p>
+  <p>{{ "cart.placedOn" | translate }} {{ placedAt() | date: "medium" }}</p>
+  <p i18n="@@cart.returns">Free returns within 30 days.</p>
+
+  <button type="submit" [title]="'cart.checkoutHint' | translate">
+    {{ "cart.checkout" | translate }}
+  </button>
+</section>

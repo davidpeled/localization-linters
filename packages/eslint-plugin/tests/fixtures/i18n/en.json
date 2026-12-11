@@ -1,0 +1,11 @@
+{
+  "home": {
+    "title": "Home",
+    "welcome": "Welcome, {{name}}"
+  },
+  "cart": {
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items"
+  },
+  "nav.signOut": "Sign out"
+}

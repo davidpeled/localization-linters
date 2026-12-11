@@ -1,0 +1,21 @@
+{
+  "header": {
+    "title": "Boutique",
+    "navLabel": "Navigation principale",
+    "cart": "Panier",
+    "language": "Langue"
+  },
+  "cart": {
+    "title": "Votre panier",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "total": "Total : {{amount}}",
+    "placedOn": "Commandé le {{date}}",
+    "checkout": "Commander",
+    "checkoutHint": "Payez en toute sécurité avec votre carte enregistrée",
+    "terms": "En commandant, vous acceptez les <1>conditions de vente</1>."
+  },
+  "product": {
+    "imageAlt": "Photo de {{name}}"
+  }
+}

@@ -1,0 +1,7 @@
+dist
+coverage
+package-lock.json
+.changeset/*.md
+.nx
+# Deliberately invalid JSON, read by translation-key-exists tests.
+packages/eslint-plugin/tests/fixtures/broken

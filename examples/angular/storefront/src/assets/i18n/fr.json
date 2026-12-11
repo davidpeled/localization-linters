@@ -1,0 +1,20 @@
+{
+  "header": {
+    "title": "Boutique",
+    "navLabel": "Navigation principale",
+    "cart": "Panier"
+  },
+  "cart": {
+    "title": "Votre panier",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "total": "Total",
+    "placedOn": "Commandé le",
+    "checkout": "Commander",
+    "checkoutHint": "Payez en toute sécurité avec votre carte enregistrée",
+    "empty": "Votre panier est vide"
+  },
+  "product": {
+    "imageAlt": "Photo du produit"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "header": {
+    "title": "Storefront",
+    "navLabel": "Main navigation",
+    "cart": "Cart",
+    "language": "Language"
+  },
+  "cart": {
+    "title": "Your cart",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "total": "Total: {{amount}}",
+    "placedOn": "Ordered on {{date}}",
+    "checkout": "Check out",
+    "checkoutHint": "Pay securely with your saved card",
+    "terms": "By ordering you accept the <1>terms of sale</1>."
+  },
+  "product": {
+    "imageAlt": "Photo of {{name}}"
+  }
+}
