@@ -58,5 +58,10 @@
   },
   "nx": {
     "includedScripts": []
+  },
+  "overrides": {
+    "nx": {
+      "minimatch": "^11.0.10"
+    }
   }
 }

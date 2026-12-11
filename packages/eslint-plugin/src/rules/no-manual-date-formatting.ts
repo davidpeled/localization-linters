@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/create-rule.js";
 import { countDateGetters } from "../utils/dates.js";
-import { staticString } from "../utils/text.js";
+import { selectorNames, staticString } from "../utils/text.js";
 
 /** `Date` methods whose output is a fixed English format. */
 const FIXED_FORMAT_METHODS = new Set([
@@ -47,7 +47,9 @@ export const noManualDateFormatting = createRule<Options, MessageIds>({
   defaultOptions: [],
   create(context) {
     return {
-      CallExpression(node) {
+      [`CallExpression[callee.property.name=${selectorNames([...FIXED_FORMAT_METHODS, "join"])}]`](
+        node: TSESTree.CallExpression,
+      ) {
         const callee = node.callee;
         if (
           callee.type === AST_NODE_TYPES.MemberExpression &&
@@ -72,8 +74,9 @@ export const noManualDateFormatting = createRule<Options, MessageIds>({
           }
         }
       },
-      // `${d.getDate()}/${d.getMonth() + 1}`
-      TemplateLiteral(node) {
+      // `${d.getDate()}/${d.getMonth() + 1}`: two getters need two expressions (one expression that combines
+      // getters with text is a `+` chain, reported below).
+      "TemplateLiteral[expressions.length>1]"(node: TSESTree.TemplateLiteral) {
         if (node.parent.type === AST_NODE_TYPES.TaggedTemplateExpression) return;
         // Inside a `+` chain the BinaryExpression listener reports the whole expression once.
         if (node.parent.type === AST_NODE_TYPES.BinaryExpression && node.parent.operator === "+")
@@ -81,8 +84,7 @@ export const noManualDateFormatting = createRule<Options, MessageIds>({
         if (countDateGetters(node) >= 2) context.report({ node, messageId: "assembled" });
       },
       // d.getDate() + "/" + (d.getMonth() + 1)
-      BinaryExpression(node) {
-        if (node.operator !== "+") return;
+      'BinaryExpression[operator="+"]'(node: TSESTree.BinaryExpression) {
         if (node.parent.type === AST_NODE_TYPES.BinaryExpression && node.parent.operator === "+")
           return;
         const operands = concatOperands(node);

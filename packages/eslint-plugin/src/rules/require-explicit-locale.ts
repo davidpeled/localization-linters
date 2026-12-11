@@ -1,5 +1,6 @@
 import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/create-rule.js";
+import { selectorNames } from "../utils/text.js";
 
 /** `Intl` constructors; the locale is their first argument. */
 const INTL_CONSTRUCTORS = new Set([
@@ -84,9 +85,11 @@ export const requireExplicitLocale = createRule<Options, MessageIds>({
       context.report({ node, messageId: "intl", data: { name } });
     };
 
+    const intl = selectorNames(INTL_CONSTRUCTORS);
+    const called = selectorNames([...INTL_CONSTRUCTORS, ...LOCALE_METHODS.keys()]);
     return {
-      NewExpression: checkIntl,
-      CallExpression(node) {
+      [`NewExpression[callee.property.name=${intl}]`]: checkIntl,
+      [`CallExpression[callee.property.name=${called}]`](node: TSESTree.CallExpression) {
         checkIntl(node);
         const callee = node.callee;
         if (

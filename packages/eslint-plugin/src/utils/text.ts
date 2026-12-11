@@ -34,3 +34,13 @@ export function excerpt(text: string, max = 40): string {
   const line = text.replace(/\s+/g, " ").trim();
   return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
+
+/**
+ * An esquery regex that matches exactly one of `names`, for selectors such as
+ * `CallExpression[callee.property.name=/^(format|toFormat)$/]`. Filtering in the selector means ESLint does not
+ * call the listener (and does not time it) for the many nodes the rule would ignore.
+ */
+export function selectorNames(names: Iterable<string>): string {
+  const escaped = [...names].map((name) => name.replace(/[$.*+?^()[\]{}|\\/]/g, "\\$&"));
+  return `/^(${escaped.join("|")})$/`;
+}
