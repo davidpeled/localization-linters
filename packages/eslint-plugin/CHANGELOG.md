@@ -1,5 +1,11 @@
 # eslint-plugin-localization
 
+## 0.1.3
+
+### Patch Changes
+
+- 4e1e21f: Raise the `@typescript-eslint/utils` dependency to `^8.77.0`.
+
 ## 0.1.2
 
 ### Patch Changes
