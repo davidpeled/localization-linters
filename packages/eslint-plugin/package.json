@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-localization",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "ESLint rules that make React and Angular apps localize every user-facing string, date and time",
   "author": {
     "name": "David",
